@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sable tabletop pilot timer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#eee;margin:0;padding:20px;max-width:900px}
+input,select,button{font-size:18px;padding:6px 10px;margin:4px}
+button{background:#2b5;color:#000;border:0;border-radius:6px;cursor:pointer}
+#big{font-size:44px;margin:24px 0;min-height:60px}
+table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #444;padding:3px 6px}
+.note{color:#aaa;font-size:14px}
+</style></head><body>
+<h1>Sable tabletop pilot timer</h1>
+<p class="note">Team members only until an IRB approves the protocol. The page speaks the target name, then beeps. The timer starts at the beep. The participant opens their eyes at the beep and presses SPACE (or taps the big button) the moment they see the target, then touches it. The experimenter then presses <b>Y</b> (touched the right object) or <b>N</b> (wrong object or gave up).</p>
+<div>
+ Participant code <input id="pid" size="6" value="T1">
+ Conditions <input id="conds" size="8" value="C,B" title="C = cluttered cloth, B = black felt + board, V = Sable on, P = passthrough only">
+ Distractor counts <input id="levels" size="8" value="4,10">
+ Trials per condition per count <input id="reps" type="number" value="8" min="2" max="30">
+ <button id="make">Make schedule</button>
+</div>
+<p class="note">Targets (one per line, the toys on the tray): </p>
+<textarea id="targets" rows="4" cols="60">red car
+blue duck
+green frog
+yellow ball
+orange fish
+purple cup</textarea>
+<div id="big">Make a schedule to begin.</div>
+<button id="next" disabled>Next trial (Enter)</button>
+<button id="found" disabled style="font-size:28px;padding:20px 40px">FOUND (Space)</button>
+<button id="dl">Download CSV</button>
+<p id="status" class="note"></p>
+<table id="log"><tr><th>#</th><th>cond</th><th>n</th><th>layout</th><th>target</th><th>rt_ms</th><th>correct</th></tr></table>
+<script>
+const $=id=>document.getElementById(id);let sched=[],i=-1,t0=null,rt=null,state="idle",rows=[];
+let ac=null;function beep(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=0.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.12);}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+$("make").onclick=()=>{const conds=$("conds").value.split(",").map(s=>s.trim()).filter(Boolean),lv=$("levels").value.split(",").map(Number),reps=+$("reps").value,tg=$("targets").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ // ABBA block order, rotated by participant code so different people start with different conditions
+ let h=0;for(const c of $("pid").value)h=(h*31+c.charCodeAt(0))>>>0;const rot=conds.map((_,k)=>conds[(k+h)%conds.length]);const order=rot.concat(rot.slice().reverse());
+ sched=[];let lay=0;order.forEach((c,b)=>{let blk=[];lv.forEach(n=>{for(let r=0;r<Math.ceil(reps/2);r++)blk.push({block:b+1,cond:c,n,target:tg[(lay+r)%tg.length],layout:"L"+(++lay)});});sched.push(...shuffle(blk));});
+ i=-1;rows=[];$("big").textContent="Schedule: "+sched.length+" trials, block order "+order.join(" ")+". Press Enter for the first trial.";$("next").disabled=false;state="ready";document.activeElement.blur();};
+function show(){const s=sched[i];$("big").innerHTML=`Trial ${i+1}/${sched.length} · block ${s.block} · <b>${s.cond}</b> · ${s.n} distractors · layout ${s.layout}<br>Set up, then press Enter. Target: <b>${s.target}</b>`;state="setup";}
+function next(){if(state==="ready"||state==="done"){i++;if(i>=sched.length){$("big").textContent="Finished. Download the CSV.";state="end";return;}show();return;}
+ if(state==="setup"){const s=sched[i];state="speaking";$("big").textContent="Eyes closed…";const u=new SpeechSynthesisUtterance("Find the "+s.target);u.onend=()=>setTimeout(()=>{beep();t0=performance.now();state="search";$("found").disabled=false;$("big").textContent="SEARCH";},700+Math.random()*600);speechSynthesis.speak(u);}}
+function found(){if(state!=="search")return;rt=performance.now()-t0;state="judge";$("found").disabled=true;$("big").textContent=`RT ${rt.toFixed(0)} ms. Experimenter: Y = correct object, N = wrong.`;}
+function judge(ok){if(state!=="judge")return;const s=sched[i];const r=[$("pid").value,s.block,i+1,s.cond,s.n,s.layout,s.target,rt.toFixed(1),ok?1:0,new Date().toISOString()];rows.push(r);
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td>${s.cond}</td><td>${s.n}</td><td>${s.layout}</td><td>${s.target}</td><td>${rt.toFixed(0)}</td><td>${ok?1:0}</td>`;$("log").appendChild(tr);state="done";$("status").textContent="Saved. Press Enter for the next trial.";}
+$("next").onclick=e=>{e.target.blur();next();};$("found").onclick=e=>{e.target.blur();found();};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;if(e.code==="Space"){e.preventDefault();found();}else if(e.key==="Enter"){e.preventDefault();next();}else if(e.key==="y"||e.key==="Y")judge(true);else if(e.key==="n"||e.key==="N")judge(false);});
+$("dl").onclick=()=>{const head="participant,block,trial,condition,n_distractors,layout,target,rt_ms,correct,timestamp";const b=new Blob([head+"\n"+rows.map(r=>r.join(",")).join("\n")+"\n"],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="sable_pilot_"+$("pid").value+".csv";a.click();};
+</script></body></html>

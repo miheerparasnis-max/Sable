@@ -1,0 +1,2 @@
+test_id,date,person,scene,camera,smoothing,metric,value,file,notes
+EXAMPLE,2026-12-08,R2,S1,laptop webcam,on,fg_darkened_pct,0.4,bench/2026-12-08/S1_f1,example row; delete
