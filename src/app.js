@@ -364,13 +364,13 @@ function drawDivider(ctx, sx, w, h) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(sx - 1, 0, 3, h);
   const fs = Math.max(12, Math.round(w / 36));
-  ctx.font = `600 ${fs}px system-ui, sans-serif`;
+  ctx.font = `600 ${fs}px Montserrat, system-ui, sans-serif`;
   ctx.textBaseline = 'top';
   const pad = fs * 0.4;
   const label = (text, x, alignRight) => {
     const tw = ctx.measureText(text).width;
     const bx = alignRight ? x - tw - pad * 3 : x + pad;
-    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillStyle = 'rgba(4,4,11,0.75)';
     ctx.fillRect(bx, pad, tw + pad * 2, fs + pad * 2);
     ctx.fillStyle = '#fff';
     ctx.fillText(text, bx + pad, pad * 2);
@@ -395,11 +395,11 @@ function drawNumbers(ctx, w, h) {
   if (!state.engine.smoothing) parts.push(t('smoothOffStatus'));
   const text = parts.join('  ·  ');
   const fs = Math.max(12, Math.round(w / 40));
-  ctx.font = `600 ${fs}px system-ui, sans-serif`;
+  ctx.font = `600 ${fs}px Montserrat, system-ui, sans-serif`;
   ctx.textBaseline = 'top';
   const pad = fs * 0.5;
   const tw = ctx.measureText(text).width;
-  ctx.fillStyle = 'rgba(0,0,0,0.72)';
+  ctx.fillStyle = 'rgba(4,4,11,0.75)';
   ctx.fillRect(pad, h - fs - pad * 3, tw + pad * 2, fs + pad * 2);
   ctx.fillStyle = '#fff';
   ctx.fillText(text, pad * 2, h - fs - pad * 2);

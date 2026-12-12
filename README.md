@@ -93,7 +93,7 @@ is what goes in the Devpost text and the THINK proposal.
 
     npm run build
 
-copies only the page (`index.html` and `src/`) into `dist/`. Drag `dist/` onto
+copies only the page (`index.html`, `src/` and `assets/`) into `dist/`. Drag `dist/` onto
 https://app.netlify.com/drop for a free https link. Do not drag the whole repository
 folder: it includes tools, tests and large 3D files.
 
@@ -102,4 +102,5 @@ GitHub Pages also works but needs a public repository.
 ## Credits
 
 Prototype code drafted with Claude (Anthropic). Colour model: Horprasert, Harwood and
-Davis (1999). Clutter research: Manley, Bennett and Merabet (2022).
+Davis (1999). Clutter research: Manley, Bennett and Merabet (2022). Fonts: Montserrat and
+Montserrat Alternates, SIL Open Font License (licences in `assets/fonts/`).

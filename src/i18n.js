@@ -62,7 +62,7 @@ export const STRINGS = {
     kRecord: 'R: record measurements',
     kSmooth: 'M: smoothing on or off',
     kFull: 'V: full screen',
-    credits: 'Prototype code drafted with Claude (Anthropic). Colour model: Horprasert et al. (1999). Clutter research: Manley, Bennett and Merabet (2022).',
+    credits: 'Prototype code drafted with Claude (Anthropic). Colour model: Horprasert et al. (1999). Clutter research: Manley, Bennett and Merabet (2022). Fonts: Montserrat and Montserrat Alternates (SIL Open Font License).',
     // Status messages
     ready: 'Point the camera down at your table and keep it still. Then press Start camera.',
     noCamApi: 'This browser cannot open a camera here. Use Chrome, Edge, Safari or Firefox on an https:// address or on localhost.',
@@ -148,7 +148,7 @@ export const STRINGS = {
     kRecord: 'R: grabar mediciones',
     kSmooth: 'M: activar o desactivar el suavizado',
     kFull: 'V: pantalla completa',
-    credits: 'Código del prototipo redactado con Claude (Anthropic). Modelo de color: Horprasert et al. (1999). Investigación sobre el desorden visual: Manley, Bennett y Merabet (2022).',
+    credits: 'Código del prototipo redactado con Claude (Anthropic). Modelo de color: Horprasert et al. (1999). Investigación sobre el desorden visual: Manley, Bennett y Merabet (2022). Tipografías: Montserrat y Montserrat Alternates (SIL Open Font License).',
     ready: 'Apunta la cámara hacia la mesa y mantenla quieta. Luego presiona Encender cámara.',
     noCamApi: 'Este navegador no puede abrir una cámara aquí. Usa Chrome, Edge, Safari o Firefox en una dirección https:// o en localhost.',
     camOn: 'Cámara encendida. Despeja la mesa, espera un momento y presiona Aprender la mesa vacía.',
